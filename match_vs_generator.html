@@ -354,7 +354,14 @@ function parseMatches(text) {
       continue;
     }
 
+    const numberedZeroHeader = line.match(/^[◎○●]?\s*第\s*(0|０)試合\s*([①②③④⑤⑥⑦⑧⑨])\s*(.+)$/);
     const headMatch = line.match(/^([0-9０-９]+(?:\s*[-－‐‑–—ー]\s*[0-9０-９]+)*)、(.+)$/);
+    if (numberedZeroHeader) {
+      if (cur) matches.push(cur);
+      const subMatchNumber = String('①②③④⑤⑥⑦⑧⑨'.indexOf(numberedZeroHeader[2]) + 1);
+      cur = { no: `0-${subMatchNumber}`, ruleLine: numberedZeroHeader[3], bodyLines: [], noteLines: [] };
+      continue;
+    }
     if (headMatch) {
       if (cur) matches.push(cur);
       cur = { no: normalizeMatchNumber(headMatch[1]), ruleLine: headMatch[2], bodyLines: [], noteLines: [] };
@@ -478,7 +485,7 @@ function parseSingleMatch(m) {
   const bodyRaw = m.bodyLines.join('');
   const championTagRe = /[<＜](?:現?王者)(?:組)?[>＞]/;
   const challengerTagRe = /[<＜]挑戦者(?:組)?[>＞]/;
-  const isTitle = championTagRe.test(bodyRaw) && challengerTagRe.test(bodyRaw);
+  const isTitle = championTagRe.test(bodyRaw + m.noteLines.join('')) && challengerTagRe.test(bodyRaw + m.noteLines.join(''));
 
   // 全角数字（０-９）も半角数字と同様に数字として扱う
   const digit = '[0-9０-９]';
@@ -511,7 +518,8 @@ function parseSingleMatch(m) {
   rightRaw = rightRaw.replace(titleTagRe, '');
 
   function parseSide(raw) {
-    const names = raw.split('＆').map(s => s.trim()).filter(s => s.length > 0);
+    const titleTagRe = /[<＜](?:現?王者|挑戦者)(?:組)?[>＞]/g;
+    const names = raw.replace(titleTagRe, '').split('＆').map(s => s.trim()).filter(s => s.length > 0);
     return names.map(n => {
       let mark = '';
       let name = n;
@@ -535,7 +543,7 @@ function parseSingleMatch(m) {
   const expectedGroups = wayMatch ? +toHalfWidthDigits(wayMatch[1]) : 2;
   const remainingNotes=[];
   for(const note of m.noteLines){
-    const remainingMatch=note.match(/^(.*?)(?:。)?残り([0-9０-９]+)組は[、,:：]?\s*(.+)$/);
+    const remainingMatch=note.match(/^(.*?)(?:。)?残り(?:の)?([0-9０-９]+)組は[、,:：]?\s*(.+)$/);
     const extraMatch=note.match(/^(.*?)(?:。)?もう(?:[1１一]組|[1１一]人)は[、,:：]?\s*(.+)$/);
     if(remainingMatch && groups.length<expectedGroups){
       const count=+toHalfWidthDigits(remainingMatch[2]);

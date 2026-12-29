@@ -82,6 +82,28 @@ test('第0-1試合を複合した試合番号として読み込む', () => {
   assert.equal(match.parseOk, true);
 });
 
+test('ダイゼロタイムの丸数字付き第0試合を0-1と0-2として読み込む', () => {
+  const matches = context.parseMatches(`[ダイゼロタイム]
+◎第0試合①3WAYトリオバトル（15分1本勝負）
+月山和香＆○姫ゆりあ＆浜辺纏（6分16秒、片エビ固め）金屋あんね●＆古沢稀杏＆コグマ
+※パンプハンドルボム。もう1組はレディ・C＆八神蘭奈＆虎龍清花
+選手コメント/寸評 ×4
+◎第0試合②（15分1本勝負）
+○ビー・プレストリー＆フキゲンです★（10分32秒、変型羽折り固め）妃南●＆稲葉ともか
+選手コメント/寸評 ×6`);
+
+  assert.deepEqual(plain(matches.map(match => match.no)), ['0-1', '0-2']);
+  assert.equal(matches[0].parseOk, true);
+  assert.deepEqual(plain(matches[0].groups.map(group => group.members.map(member => member.name))), [
+    ['月山和香', '姫ゆりあ', '浜辺纏'], ['金屋あんね', '古沢稀杏', 'コグマ'], ['レディ・C', '八神蘭奈', '虎龍清花'],
+  ]);
+  assert.equal(matches[1].parseOk, true);
+  assert.deepEqual(plain(matches[1].groups.map(group => group.members.map(member => member.name))), [
+    ['ビー・プレストリー', 'フキゲンです★'], ['妃南', '稲葉ともか'],
+  ]);
+});
+
+
 test('出力ファイル名の先頭番号は試合番号でなく画面の並び順を使う', () => {
   const items = [
     {type:'match', no:'3'},
