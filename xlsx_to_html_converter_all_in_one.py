@@ -658,8 +658,8 @@ class XlsxToHtmlConverter:
             return True
             
         except Exception as e:
-            print(f"変換エラー: {e}")
-            return False
+            print(f"変換エラー: {e}", file=sys.stderr)
+            raise
 
 def create_sample_config():
     """設定ファイルのサンプルを作成"""
@@ -702,17 +702,8 @@ def main():
         create_sample_config()
         return
     
-    try:
-        converter = XlsxToHtmlConverter(args.config)
-        success = converter.convert(args.xlsx, args.html)
-        
-        if not success:
-            print("変換に失敗しました")
-            sys.exit(1)
-        
-    except Exception as e:
-        print(f"致命的エラー: {e}")
-        sys.exit(1)
+    converter = XlsxToHtmlConverter(args.config)
+    converter.convert(args.xlsx, args.html)
 
 if __name__ == "__main__":
     main()
